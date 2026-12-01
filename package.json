@@ -247,7 +247,7 @@
   "scripts": {
     "build": "tsc -p ./",
     "watch": "tsc -watch -p ./",
-    "test": "npm run build && node --test out/test/*.test.js && node --test test/*.test.js",
+    "test": "npm run build && node --test \"out/test/*.test.js\" \"test/*.test.js\"",
     "package": "npm run build && vsce package -o cdiff.vsix",
     "install-local": "npm run package && code --install-extension cdiff.vsix --force",
     "test:int": "npm run build && node out/test-int/runTest.js",
