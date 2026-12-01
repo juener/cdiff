@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Build output and packaged extension
+out/
+*.vsix
+
+# VS Code test download and profiles
+.vscode-test/
+
+# Local editor settings (the project's .vscodeignore is tracked)
+.vscode/*
+!.vscode/extensions.json
+
+# Secrets and local environment
+.env
+.env.*
+*.pem
+*.key
+.claude/settings.local.json
+
+# Logs and coverage
+*.log
+npm-debug.log*
+coverage/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/

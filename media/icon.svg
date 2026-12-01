@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Dark tile -->
+  <rect x="0" y="0" width="128" height="128" rx="28" fill="#15171c"/>
+  <!-- Diff: green added line, red removed line, green added line -->
+  <rect x="18" y="30" width="50" height="11" rx="3" fill="#3fb950"/>
+  <rect x="18" y="49" width="38" height="11" rx="3" fill="#f85149"/>
+  <rect x="18" y="68" width="44" height="11" rx="3" fill="#3fb950"/>
+  <!-- Cursor pointer (Cursor reference) -->
+  <path d="M76 52 L76 98 L88 86 L97 106 L105 102 L96 83 L112 83 Z" fill="#ffffff" stroke="#15171c" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Claude-style sparkle (Claude reference) -->
+  <path d="M98 8 Q100 22 114 24 Q100 26 98 40 Q96 26 82 24 Q96 22 98 8 Z" fill="#d97757"/>
+</svg>

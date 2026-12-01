@@ -1,0 +1,37 @@
+cdiff License (source-available, no copying)
+
+Copyright (c) 2026 Vallete Software Integrations (https://www.vallete.com).
+All rights reserved.
+Author: Juener, on behalf of Vallete Software Integrations.
+
+1. Use
+   You may install and use cdiff, in its released form (for example from the
+   Visual Studio Marketplace, Open VSX, or a release published by the author),
+   for any purpose, including work for an employer or a client.
+
+2. Restrictions
+   Except as this license allows, you may not:
+   a) copy, reproduce, or fork the source code or the packaged extension;
+   b) modify, adapt, translate, or create derivative works based on cdiff;
+   c) distribute, publish, sublicense, sell, or host cdiff, or any part of it,
+      or any copy or modification of it, under any name, on any platform;
+   d) remove or change this notice or the copyright notice.
+
+3. Viewing
+   You may read the source code on the author's public repository to understand
+   how cdiff works, and you may report bugs or suggest changes. Any contribution
+   you send is licensed to the author under the same terms.
+
+4. Ownership
+   cdiff is owned by its author. This license gives you no ownership rights in it.
+
+5. No warranty
+   cdiff is provided "as is", without warranty of any kind, express or implied,
+   including merchantability, fitness for a particular purpose, and
+   non-infringement. The author is not liable for any claim, damage, or loss
+   arising from the use of cdiff, including loss or change of files in your
+   workspace.
+
+6. Termination
+   If you break these terms, this license ends automatically and you must stop
+   using, and delete all copies of, cdiff.

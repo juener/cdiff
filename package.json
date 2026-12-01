@@ -1,0 +1,268 @@
+{
+  "name": "cdiff",
+  "displayName": "cdiff: Review Claude Code Edits",
+  "description": "Review the changes Claude Code makes: inline green and red lines, with accept and revert per change.",
+  "version": "0.1.0",
+  "publisher": "juener",
+  "license": "SEE LICENSE IN LICENSE.txt",
+  "author": {
+    "name": "Juener - Vallete Software Integrations",
+    "url": "https://www.vallete.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/juener/cdiff"
+  },
+  "homepage": "https://github.com/juener/cdiff#readme",
+  "bugs": {
+    "url": "https://github.com/juener/cdiff/issues"
+  },
+  "keywords": [
+    "claude",
+    "claude code",
+    "diff",
+    "review",
+    "accept",
+    "revert",
+    "ai",
+    "cursor"
+  ],
+  "icon": "media/icon.png",
+  "preview": true,
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "SCM Providers"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "cdiff.acceptHunk",
+        "title": "Accept change",
+        "category": "cdiff"
+      },
+      {
+        "command": "cdiff.revertHunk",
+        "title": "Revert change",
+        "category": "cdiff"
+      },
+      {
+        "command": "cdiff.acceptFile",
+        "title": "Accept all changes in file",
+        "category": "cdiff",
+        "icon": "$(check)"
+      },
+      {
+        "command": "cdiff.revertFile",
+        "title": "Reject all changes in file",
+        "category": "cdiff",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "cdiff.nextChange",
+        "title": "Next change",
+        "category": "cdiff",
+        "icon": "$(arrow-down)"
+      },
+      {
+        "command": "cdiff.previousChange",
+        "title": "Previous change",
+        "category": "cdiff",
+        "icon": "$(arrow-up)"
+      },
+      {
+        "command": "cdiff.refresh",
+        "title": "Re-check all tracked files against Git HEAD",
+        "category": "cdiff"
+      },
+      {
+        "command": "cdiff.openChanges",
+        "title": "Open first pending change",
+        "category": "cdiff"
+      },
+      {
+        "command": "cdiff.acceptAll",
+        "title": "Accept all changes in workspace",
+        "category": "cdiff",
+        "icon": "$(check-all)"
+      },
+      {
+        "command": "cdiff.installHook",
+        "title": "Install the Claude Code hook",
+        "category": "cdiff"
+      },
+      {
+        "command": "cdiff.removeHook",
+        "title": "Remove the Claude Code hook",
+        "category": "cdiff"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "cdiff.acceptHunk",
+          "when": "false"
+        },
+        {
+          "command": "cdiff.revertHunk",
+          "when": "false"
+        },
+        {
+          "command": "cdiff.openChanges",
+          "when": "false"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "cdiff.acceptAll",
+          "when": "view == cdiff.changes",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "cdiff.acceptFile",
+          "when": "view == cdiff.changes && viewItem == cdiff.file",
+          "group": "inline"
+        },
+        {
+          "command": "cdiff.revertFile",
+          "when": "view == cdiff.changes && viewItem == cdiff.file",
+          "group": "inline"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "cdiff.acceptFile",
+          "when": "cdiff.activeHasPending",
+          "group": "navigation@1"
+        },
+        {
+          "command": "cdiff.revertFile",
+          "when": "cdiff.activeHasPending",
+          "group": "navigation@2"
+        },
+        {
+          "command": "cdiff.previousChange",
+          "when": "cdiff.anyPending",
+          "group": "navigation@3"
+        },
+        {
+          "command": "cdiff.nextChange",
+          "when": "cdiff.anyPending",
+          "group": "navigation@4"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "cdiff",
+      "properties": {
+        "cdiff.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show pending changes and their CodeLens actions in editors."
+        },
+        "cdiff.maxFileSizeKB": {
+          "type": "number",
+          "default": 1024,
+          "minimum": 1,
+          "description": "Files larger than this are not tracked."
+        },
+        "cdiff.ignoredFolders": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "node_modules",
+            ".git",
+            "dist",
+            "out",
+            "build",
+            ".next"
+          ],
+          "description": "Files inside a folder with one of these names are not tracked."
+        },
+        "cdiff.mode": {
+          "type": "string",
+          "enum": [
+            "claudeEdits",
+            "allChanges"
+          ],
+          "default": "claudeEdits",
+          "enumDescriptions": [
+            "Review only the files that the Claude Code hook (hooks/claude-pre-edit.js) took a snapshot of. Recommended.",
+            "Compare every file in the workspace with Git HEAD. Also shows your own uncommitted edits."
+          ],
+          "description": "Which changes are reviewed."
+        }
+      }
+    },
+    "views": {
+      "explorer": [
+        {
+          "id": "cdiff.changes",
+          "name": "cdiff: Pending changes"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "cdiff.changes",
+        "contents": "No pending changes. Changes made to files in this workspace will appear here.\n[Install the Claude Code hook](command:cdiff.installHook)\nThe hook lets cdiff review only the files Claude Code edits. Run the command again to update it."
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "cdiff.acceptFile",
+        "key": "ctrl+alt+a",
+        "mac": "cmd+alt+a",
+        "when": "editorTextFocus && cdiff.activeHasPending"
+      },
+      {
+        "command": "cdiff.revertFile",
+        "key": "ctrl+alt+r",
+        "mac": "cmd+alt+r",
+        "when": "editorTextFocus && cdiff.activeHasPending"
+      },
+      {
+        "command": "cdiff.nextChange",
+        "key": "ctrl+alt+n",
+        "mac": "cmd+alt+n",
+        "when": "editorTextFocus && cdiff.anyPending"
+      },
+      {
+        "command": "cdiff.previousChange",
+        "key": "ctrl+alt+p",
+        "mac": "cmd+alt+p",
+        "when": "editorTextFocus && cdiff.anyPending"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "npm run build && node --test out/test/*.test.js && node --test test/*.test.js",
+    "package": "npm run build && vsce package -o cdiff.vsix",
+    "install-local": "npm run package && code --install-extension cdiff.vsix --force",
+    "test:int": "npm run build && node out/test-int/runTest.js",
+    "screenshots": "npm run build && xvfb-run -a -s \"-screen 0 1440x900x24\" node out/test-int/runTest.js --screenshots"
+  },
+  "dependencies": {
+    "diff": "^9.0.0"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^24.19.4",
+    "@types/vscode": "~1.90.0",
+    "@vscode/test-electron": "^2.5.2",
+    "@vscode/vsce": "^3.9.2",
+    "mocha": "^10.8.2",
+    "typescript": "^5.9.3"
+  }
+}

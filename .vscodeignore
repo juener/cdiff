@@ -1,0 +1,17 @@
+src/**
+out/test/**
+out/test-int/**
+tsconfig.json
+**/*.map
+.vscode/**
+.vscode-test/**
+.gitignore
+*.vsix
+node_modules/@types/**
+node_modules/typescript/**
+node_modules/@vscode/**
+test/**
+media/icon.svg
+media/screenshots/**
+.github/**
+CLAUDE.md
