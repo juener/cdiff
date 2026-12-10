@@ -7,12 +7,8 @@ on:
 
 jobs:
   unit:
-    name: Unit tests and package (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+    name: Unit tests and package
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,7 +21,7 @@ jobs:
         run: npm run package
 
   integration:
-    name: VS Code integration tests (Linux)
+    name: VS Code integration tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

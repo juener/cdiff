@@ -23,6 +23,16 @@ export class View implements vscode.CodeLensProvider, vscode.Disposable {
     overviewRulerLane: vscode.OverviewRulerLane.Left,
   });
 
+  // The deleted text itself, shown in red on the line where the change starts. Its full text is in the hover.
+  private readonly removedText = vscode.window.createTextEditorDecorationType({
+    before: {
+      color: new vscode.ThemeColor('editorError.foreground'),
+      backgroundColor: new vscode.ThemeColor('diffEditor.removedLineBackground'),
+      margin: '0 1.5em 0 0',
+      textDecoration: 'line-through',
+    },
+  });
+
   private readonly lensChanged = new vscode.EventEmitter<void>();
   readonly onDidChangeCodeLenses = this.lensChanged.event;
   private readonly status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
@@ -40,6 +50,7 @@ export class View implements vscode.CodeLensProvider, vscode.Disposable {
   dispose(): void {
     this.added.dispose();
     this.removed.dispose();
+    this.removedText.dispose();
     this.lensChanged.dispose();
     this.status.dispose();
     for (const item of Object.values(this.fileActions)) {
@@ -88,6 +99,7 @@ export class View implements vscode.CodeLensProvider, vscode.Disposable {
     if (!this.enabled() || !this.tracker.isEligible(editor.document.uri)) {
       editor.setDecorations(this.added, []);
       editor.setDecorations(this.removed, []);
+      editor.setDecorations(this.removedText, []);
       return;
     }
     const key = editor.document.uri.toString();
@@ -95,9 +107,11 @@ export class View implements vscode.CodeLensProvider, vscode.Disposable {
     const lastLine = editor.document.lineCount - 1;
     const added: vscode.DecorationOptions[] = [];
     const removed: vscode.DecorationOptions[] = [];
+    const removedText: vscode.DecorationOptions[] = [];
 
     for (const hunk of this.tracker.getHunks(key)) {
-      const hover = hunk.oldCount > 0 ? removedHover(baseLines.slice(hunk.oldIdx, hunk.oldIdx + hunk.oldCount)) : undefined;
+      const deleted = hunk.oldCount > 0 ? baseLines.slice(hunk.oldIdx, hunk.oldIdx + hunk.oldCount) : [];
+      const hover = deleted.length > 0 ? removedHover(deleted) : undefined;
       if (hunk.newCount > 0) {
         const start = Math.min(hunk.newIdx, lastLine);
         const end = Math.min(hunk.newIdx + hunk.newCount - 1, lastLine);
@@ -106,9 +120,13 @@ export class View implements vscode.CodeLensProvider, vscode.Disposable {
         const line = Math.min(hunk.newIdx, lastLine);
         removed.push({ range: new vscode.Range(line, 0, line, 0), hoverMessage: hover });
       }
+      if (deleted.length > 0) {
+        removedText.push(deletedLabel(deleted, hunk, lastLine, hover));
+      }
     }
     editor.setDecorations(this.added, added);
     editor.setDecorations(this.removed, removed);
+    editor.setDecorations(this.removedText, removedText);
   }
 
   /**
@@ -256,6 +274,31 @@ export class View implements vscode.CodeLensProvider, vscode.Disposable {
     editor.selection = new vscode.Selection(position, position);
     editor.revealRange(new vscode.Range(position, position), vscode.TextEditorRevealType.InCenter);
   }
+}
+
+/** Longest deleted text shown inline. The hover shows the rest. */
+const MAX_LABEL_LENGTH = 160;
+
+/**
+ * The deleted lines as one red label, placed before the first line of the change (or after the last line
+ * when the change deletes the end of the file). Lines are joined with a return sign, trimmed, and cut short.
+ */
+function deletedLabel(
+  deleted: string[],
+  hunk: Hunk,
+  lastLine: number,
+  hover: vscode.MarkdownString | undefined,
+): vscode.DecorationOptions {
+  const text = deleted.map((line) => line.trim()).filter((line) => line.length > 0).join('  \u21b5  ');
+  const contentText = text.length > MAX_LABEL_LENGTH ? text.slice(0, MAX_LABEL_LENGTH - 1) + '\u2026' : text;
+  const atEnd = hunk.newIdx > lastLine;
+  const line = atEnd ? lastLine : Math.min(hunk.newIdx, lastLine);
+  const position = new vscode.Range(line, 0, line, 0);
+  return {
+    range: position,
+    hoverMessage: hover,
+    renderOptions: atEnd ? { after: { contentText } } : { before: { contentText } },
+  };
 }
 
 function removedHover(lines: string[]): vscode.MarkdownString {
